@@ -321,28 +321,54 @@ export const DeedJournal: React.FC<DeedJournalProps> = ({
                   {group.label}
                 </h2>
 
-                {/* Vertical Glowing Stem (Indented inside swipe frame so nodes & halos are never clipped) */}
-                <div className="relative ml-4 pl-7 sm:pl-9 space-y-8 border-l border-[#E8BC64]/30">
-                  {group.items.map((deed) => {
+                {/* Vertical Glowing Botanical Stem (Dedicated Rail Column — Zero Magic Offsets, Zero Dangling Ends) */}
+                <div className="space-y-0">
+                  {group.items.map((deed, idx) => {
                     const impactMeta = DEED_IMPACT_META[deed.impact] || DEED_IMPACT_META.medium;
                     const timeLabel = new Date(deed.timestamp).toLocaleTimeString('en-US', {
                       hour: 'numeric',
                       minute: '2-digit',
                     });
                     const masked = Boolean(deed.isSecret && friendPreview);
+                    const isFirst = idx === 0;
+                    const isLast = idx === group.items.length - 1;
 
                     return (
-                      <article key={deed.id} className="relative group">
-                        {/* Glowing Botanical Node mathematically centered on the 1px vertical stem */}
-                        <span
-                          className={`absolute -left-[28.5px] sm:-left-[36.5px] -translate-x-1/2 top-2 w-2.5 h-2.5 rounded-full transition-transform group-hover:scale-125 ${
-                            deed.isSecret || deed.impact === 'big'
-                              ? 'bg-[#F7DF9F] shadow-[0_0_14px_3px_rgba(232,188,100,0.75)]'
-                              : 'bg-[#5AD1A4] shadow-[0_0_12px_2px_rgba(90,209,164,0.6)]'
-                          }`}
-                        />
+                      <article
+                        key={deed.id}
+                        className="grid grid-cols-[24px_1fr] gap-x-4 sm:gap-x-6 group"
+                      >
+                        {/* Dedicated Centered Botanical Stem & Glowing Pearl */}
+                        <div className="relative flex flex-col items-center">
+                          {/* Upper stem segment (hidden on first item so no line pokes above the top dot) */}
+                          <span
+                            aria-hidden="true"
+                            className={`w-px h-2 ${
+                              isFirst ? 'bg-transparent' : 'bg-[#E8BC64]/30'
+                            }`}
+                          />
+                          {/* Glowing Botanical Node sitting cleanly ON TOP of the stem */}
+                          <span
+                            className={`relative z-10 shrink-0 w-2.5 h-2.5 rounded-full transition-transform group-hover:scale-125 ${
+                              deed.isSecret || deed.impact === 'big'
+                                ? 'bg-[#F7DF9F] shadow-[0_0_14px_3px_rgba(232,188,100,0.75)]'
+                                : 'bg-[#5AD1A4] shadow-[0_0_12px_2px_rgba(90,209,164,0.6)]'
+                            }`}
+                          />
+                          {/* Lower stem segment connecting cleanly to the next node (hidden on last item) */}
+                          {!isLast && (
+                            <span
+                              aria-hidden="true"
+                              className="w-px flex-1 bg-[#E8BC64]/30"
+                            />
+                          )}
+                        </div>
 
-                        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-6 border-b border-white/[0.06]">
+                        <div
+                          className={`flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-7 ${
+                            isLast ? '' : 'mb-1 border-b border-white/[0.06]'
+                          }`}
+                        >
                           <div className="space-y-1.5 min-w-0">
                             <div className="flex flex-wrap items-center gap-2.5 text-[10.5px] font-crest tracking-[0.18em] uppercase text-[#7E968D]">
                               <span className="text-[#5AD1A4]">{deed.category}</span>
