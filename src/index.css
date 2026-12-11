@@ -1,0 +1,170 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --night-void: #06120F;
+    --night-forest: #0A1B16;
+    --night-folio: rgba(9, 23, 19, 0.92);
+    --ivory: #F2ECE0;
+    --ivory-soft: #B5C4BC;
+    --ivory-dim: #748B82;
+    --gold: #E8BC64;
+    --gold-pale: #F7DF9F;
+    --gold-line: rgba(232, 188, 100, 0.28);
+    --jade: #5AD1A4;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  html {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--night-void);
+    color: var(--ivory);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--night-void);
+    overscroll-behavior: none;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.font-crest {
+  font-family: 'Cinzel', Georgia, serif;
+}
+
+.font-display {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.font-editorial {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.font-arabic {
+  font-family: 'Amiri', 'Traditional Arabic', serif;
+  line-height: 1.95;
+}
+
+/* Sculptural Andalusian Arch Silhouette */
+.arch-frame {
+  border-radius: 999px 999px 14px 14px;
+}
+
+/* Dark Folio Drawer Surface (not a generic frosted SaaS box — deep ink velvet with fine gold edge) */
+.folio-surface {
+  background: linear-gradient(180deg, rgba(10, 26, 21, 0.96) 0%, rgba(6, 17, 14, 0.98) 100%);
+  backdrop-filter: blur(26px);
+  -webkit-backdrop-filter: blur(26px);
+}
+
+/* Slow cinematic breathing of the enchanted forest */
+@keyframes groveBreathe {
+  0%, 100% {
+    transform: scale(1.015) translateY(0px);
+  }
+  50% {
+    transform: scale(1.032) translateY(-4px);
+  }
+}
+
+@keyframes astrolabeSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes astrolabeReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes fireflyFloat {
+  0% {
+    transform: translate(0, 0) scale(0.7);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.95;
+  }
+  75% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translate(22px, -55px) scale(1.1);
+    opacity: 0;
+  }
+}
+
+@keyframes waypointPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.38);
+    opacity: 0.25;
+  }
+}
+
+.animate-grove-breathe {
+  animation: groveBreathe 12s ease-in-out infinite;
+}
+
+.animate-astrolabe {
+  animation: astrolabeSpin 42s linear infinite;
+}
+
+.animate-astrolabe-rev {
+  animation: astrolabeReverse 28s linear infinite;
+}
+
+.animate-firefly {
+  animation: fireflyFloat 8s ease-in-out infinite;
+}
+
+.animate-waypoint-ring {
+  animation: waypointPulse 3.2s ease-in-out infinite;
+}
+
+/* Quiet minimal scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(232, 188, 100, 0.24);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
