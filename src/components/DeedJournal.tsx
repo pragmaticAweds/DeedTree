@@ -2,13 +2,15 @@ import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Eye, EyeOff, Lock, Plus, Shield } from 'lucide-react';
 import { DEED_IMPACT_META } from '../data/botanicalData';
-import type { DeedCategory, DeedEntry } from '../types/deed';
+import type { DeedCategory, DeedEntry, HijriDateParts } from '../types/deed';
+import { getHijriMonthDisplay, getHijriPartsFromIntl } from '../utils/prayerTimes';
 
 interface DeedJournalProps {
   deeds: DeedEntry[];
   istiqamahDays: number;
   dewdropsCollected: number;
   graceDaysAvailable: number;
+  hijriDate?: HijriDateParts;
   onForgeMercyShield: () => void;
   onOpenLogModal: (defaultCategory?: DeedCategory) => void;
 }
@@ -48,12 +50,34 @@ export const DeedJournal: React.FC<DeedJournalProps> = ({
   istiqamahDays,
   dewdropsCollected,
   graceDaysAvailable,
+  hijriDate,
   onForgeMercyShield,
   onOpenLogModal,
 }) => {
   const [filter, setFilter] = useState<DeedCategory | 'All' | 'Secret'>('All');
   const [filterDir, setFilterDir] = useState<1 | -1>(1);
   const [friendPreview, setFriendPreview] = useState(false);
+
+  const hijriMonth = useMemo(() => getHijriMonthDisplay(hijriDate), [hijriDate]);
+
+  // Map real deeds into active days of the current Hijri month
+  const illuminatedDays = useMemo(() => {
+    const set = new Set<number>();
+    deeds.forEach((d) => {
+      const h = getHijriPartsFromIntl(new Date(d.timestamp));
+      if (h.month === hijriMonth.month && h.year === hijriMonth.year) {
+        set.add(h.day);
+      }
+    });
+    // Also reflect consecutive streak days ending today if within this lunar month
+    if (deeds.length > 0 && istiqamahDays > 1) {
+      for (let offset = 0; offset < Math.min(istiqamahDays, hijriMonth.day); offset++) {
+        const dNum = hijriMonth.day - offset;
+        if (dNum >= 1) set.add(dNum);
+      }
+    }
+    return set;
+  }, [deeds, hijriMonth.month, hijriMonth.year, hijriMonth.day, istiqamahDays]);
 
   const handleSelectFilter = (next: DeedCategory | 'All' | 'Secret') => {
     const prevIdx = CATEGORIES.indexOf(filter);
@@ -134,29 +158,40 @@ export const DeedJournal: React.FC<DeedJournalProps> = ({
           </div>
         </header>
 
-        {/* 30-NIGHT RAMADAN ILLUMINATED CONSTELLATION */}
+        {/* LIVE HIJRI LUNAR MONTH ILLUMINATED CONSTELLATION (Automatically adapts: Rajab, Sha'ban, Ramadan, Dhul Hijjah, etc.) */}
         <section className="space-y-4 py-6 border-t border-b border-white/10">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <p className="font-crest text-[10px] tracking-[0.26em] uppercase text-[#E8BC64]">
-              30-Day Ramadan Meadow · Day {Math.min(30, Math.max(1, istiqamahDays))} of 30
-            </p>
+            <div className="flex flex-wrap items-baseline gap-2.5">
+              <p className="font-crest text-[10px] tracking-[0.26em] uppercase text-[#E8BC64]">
+                {hijriMonth.meta.name}
+                {hijriMonth.meta.isSacred ? ' Sacred' : ''} Meadow · Day {hijriMonth.day} of{' '}
+                {hijriMonth.daysInMonth} ({hijriMonth.year} AH)
+              </p>
+              <span className="font-arabic text-[16px] text-[#F7DF9F]/90 leading-none">
+                {hijriMonth.meta.arabic}
+              </span>
+            </div>
             <span className="font-editorial italic text-[14.5px] text-[#8EA49B]">
-              Mercy (1–10) · Forgiveness (11–20) · Laylatul Qadr Sanctuary (21–30)
+              {hijriMonth.meta.seasonNote}
             </span>
           </div>
 
           <div className="grid grid-cols-10 sm:grid-cols-15 gap-y-3 gap-x-2 pt-1">
-            {Array.from({ length: 30 }, (_, i) => {
+            {Array.from({ length: hijriMonth.daysInMonth }, (_, i) => {
               const dayNum = i + 1;
-              const currentDay = Math.min(30, Math.max(1, istiqamahDays));
-              const isCompleted = dayNum < currentDay || (dayNum === currentDay && deeds.length > 0);
-              const isToday = dayNum === currentDay;
-              const isOddLastTen = dayNum >= 21 && dayNum % 2 === 1;
+              const isToday = dayNum === hijriMonth.day;
+              const isCompleted = illuminatedDays.has(dayNum);
+              const isSpecial = hijriMonth.meta.specialDays.includes(dayNum);
+              const specialText = isSpecial ? hijriMonth.meta.specialLabel(dayNum) : null;
 
               return (
                 <div
                   key={dayNum}
-                  title={`Day ${dayNum}${isOddLastTen ? ' · Odd Night of the Last Ten' : ''}${isCompleted ? ' · Illuminated' : ''}`}
+                  title={`${dayNum} ${hijriMonth.meta.name} ${hijriMonth.year} AH${
+                    isToday ? ' · Today' : ''
+                  }${specialText ? ` · ${specialText}` : ''}${
+                    isCompleted ? ' · Illuminated' : ''
+                  }`}
                   className="flex flex-col items-center gap-1.5"
                 >
                   <span
@@ -165,8 +200,8 @@ export const DeedJournal: React.FC<DeedJournalProps> = ({
                         ? 'bg-[#F7DF9F] ring-4 ring-[#E8BC64]/30 shadow-[0_0_14px_3px_rgba(232,188,100,0.9)]'
                         : isCompleted
                         ? 'bg-[#E8BC64] shadow-[0_0_8px_rgba(232,188,100,0.5)]'
-                        : isOddLastTen
-                        ? 'border border-[#E8BC64]/55 rotate-45 rounded-[1px]'
+                        : isSpecial
+                        ? 'border border-[#E8BC64]/65 rotate-45 rounded-[1px]'
                         : 'border border-white/20'
                     }`}
                   />
@@ -176,6 +211,8 @@ export const DeedJournal: React.FC<DeedJournalProps> = ({
                         ? 'text-[#F7DF9F] font-semibold'
                         : isCompleted
                         ? 'text-[#9EB2A9]'
+                        : isSpecial
+                        ? 'text-[#E8BC64]/75'
                         : 'text-[#556B63]'
                     }`}
                   >

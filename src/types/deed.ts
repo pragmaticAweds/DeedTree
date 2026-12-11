@@ -196,10 +196,18 @@ export interface PrayerLocation {
   source: 'gps' | 'city' | 'estimated';
 }
 
+export interface HijriDateParts {
+  day: number;
+  month: number; // 1..12
+  year: number;
+  daysInMonth: number;
+}
+
 export interface PrayerSchedule {
   location: PrayerLocation;
   timings: PrayerTimingsMap;
   hijriDate?: string;
+  hijri?: HijriDateParts;
   fetchedDate: string; // YYYY-MM-DD
   isLiveApi: boolean;
 }

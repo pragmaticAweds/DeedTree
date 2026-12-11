@@ -1629,6 +1629,7 @@ export default function App() {
                 istiqamahDays={state.istiqamahDays}
                 dewdropsCollected={state.dewdropsCollected}
                 graceDaysAvailable={state.graceDaysAvailable}
+                hijriDate={prayerSchedule.hijri}
                 onForgeMercyShield={handleForgeMercyShield}
                 onOpenLogModal={(cat) => setLogModalCategory(cat || 'Kindness')}
               />

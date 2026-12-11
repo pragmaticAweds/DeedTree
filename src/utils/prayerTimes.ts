@@ -1,6 +1,7 @@
 import type {
   AdhkarPeriod,
   DailyWorshipLog,
+  HijriDateParts,
   PrayerLocation,
   PrayerName,
   PrayerSchedule,
@@ -178,16 +179,178 @@ export function inferDefaultLocation(): PrayerLocation {
   return { city: 'Lagos', country: 'Nigeria', lat: 6.5244, lng: 3.3792, source: 'estimated' };
 }
 
+export interface HijriMonthMeta {
+  month: number;
+  name: string;
+  arabic: string;
+  isSacred: boolean;
+  seasonNote: string;
+  specialDays: number[];
+  specialLabel: (day: number) => string | null;
+}
+
+export const HIJRI_MONTHS: Record<number, HijriMonthMeta> = {
+  1: {
+    month: 1,
+    name: 'Muharram',
+    arabic: 'مُحَرَّم',
+    isSacred: true,
+    seasonNote: 'Sacred New Hijri Year · Tasu’a & Ashura (9–10) · Ayyam al-Bid (13–15)',
+    specialDays: [9, 10, 13, 14, 15],
+    specialLabel: (d) =>
+      d === 10 ? 'Day of Ashura' : d === 9 ? 'Tasu’a' : 'Ayyam al-Bid (White Day)',
+  },
+  2: {
+    month: 2,
+    name: 'Safar',
+    arabic: 'صَفَر',
+    isSacred: false,
+    seasonNote: 'Lunar Cycle of Steadfastness · Ayyam al-Bid (13–15)',
+    specialDays: [13, 14, 15],
+    specialLabel: () => 'Ayyam al-Bid (White Day)',
+  },
+  3: {
+    month: 3,
+    name: 'Rabi’ al-Awwal',
+    arabic: 'رَبِيع الأَوَّل',
+    isSacred: false,
+    seasonNote: 'Month of Prophetic Mercy & Salawat · Ayyam al-Bid (13–15)',
+    specialDays: [12, 13, 14, 15],
+    specialLabel: (d) => (d === 12 ? 'Prophetic Reflection' : 'Ayyam al-Bid (White Day)'),
+  },
+  4: {
+    month: 4,
+    name: 'Rabi’ al-Thani',
+    arabic: 'رَبِيع الثَّانِي',
+    isSacred: false,
+    seasonNote: 'Season of Quiet Growth · Ayyam al-Bid (13–15)',
+    specialDays: [13, 14, 15],
+    specialLabel: () => 'Ayyam al-Bid (White Day)',
+  },
+  5: {
+    month: 5,
+    name: 'Jumada al-Ula',
+    arabic: 'جُمَادَىٰ الأُولَىٰ',
+    isSacred: false,
+    seasonNote: 'Steadiness Through Every Season · Ayyam al-Bid (13–15)',
+    specialDays: [13, 14, 15],
+    specialLabel: () => 'Ayyam al-Bid (White Day)',
+  },
+  6: {
+    month: 6,
+    name: 'Jumada al-Akhirah',
+    arabic: 'جُمَادَىٰ الآخِرَة',
+    isSacred: false,
+    seasonNote: 'Preparing for the Sacred Months · Ayyam al-Bid (13–15)',
+    specialDays: [13, 14, 15],
+    specialLabel: () => 'Ayyam al-Bid (White Day)',
+  },
+  7: {
+    month: 7,
+    name: 'Rajab',
+    arabic: 'رَجَب',
+    isSacred: true,
+    seasonNote: 'Sacred Month of Planting Seeds · Ayyam al-Bid (13–15) · Preparing the Heart for Ramadan',
+    specialDays: [13, 14, 15, 27],
+    specialLabel: (d) =>
+      d === 27 ? 'Isra’ & Mi’raj Reflection' : 'Ayyam al-Bid (White Day)',
+  },
+  8: {
+    month: 8,
+    name: 'Sha’ban',
+    arabic: 'شَعْبَان',
+    isSacred: false,
+    seasonNote: 'Month of Watering & Raising Deeds · Ayyam al-Bid (13–15) · Threshold of Ramadan',
+    specialDays: [13, 14, 15],
+    specialLabel: (d) =>
+      d === 15 ? 'Mid-Sha’ban & White Day' : 'Ayyam al-Bid (White Day)',
+  },
+  9: {
+    month: 9,
+    name: 'Ramadan',
+    arabic: 'رَمَضَان',
+    isSacred: false,
+    seasonNote: 'Mercy (1–10) · Forgiveness (11–20) · Laylatul Qadr Sanctuary (21–30)',
+    specialDays: [21, 23, 25, 27, 29],
+    specialLabel: () => 'Odd Night of the Last Ten (Laylatul Qadr)',
+  },
+  10: {
+    month: 10,
+    name: 'Shawwal',
+    arabic: 'شَوَّال',
+    isSacred: false,
+    seasonNote: 'Eid al-Fitr & Six Days of Steadfastness · Ayyam al-Bid (13–15)',
+    specialDays: [1, 13, 14, 15],
+    specialLabel: (d) => (d === 1 ? 'Eid al-Fitr' : 'Ayyam al-Bid (White Day)'),
+  },
+  11: {
+    month: 11,
+    name: 'Dhul Qi’dah',
+    arabic: 'ذُو القَعْدَة',
+    isSacred: true,
+    seasonNote: 'Sacred Month of Sanctuary & Truce · Ayyam al-Bid (13–15)',
+    specialDays: [13, 14, 15],
+    specialLabel: () => 'Ayyam al-Bid (White Day)',
+  },
+  12: {
+    month: 12,
+    name: 'Dhul Hijjah',
+    arabic: 'ذُو الحِجَّة',
+    isSacred: true,
+    seasonNote: 'Best 10 Days of the Year (1–10) · Day of Arafah (9) · Eid al-Adha (10)',
+    specialDays: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    specialLabel: (d) =>
+      d === 9
+        ? 'Day of Arafah'
+        : d === 10
+        ? 'Eid al-Adha'
+        : 'Blessed First Ten Days of Dhul Hijjah',
+  },
+};
+
+export function getHijriPartsFromIntl(date = new Date()): HijriDateParts {
+  try {
+    const fmt = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
+      day: 'numeric',
+      month: 'numeric',
+      year: 'numeric',
+    });
+    const parts = fmt.formatToParts(date);
+    const day = Number(parts.find((p) => p.type === 'day')?.value || 1);
+    const month = Number(parts.find((p) => p.type === 'month')?.value || 1);
+    const year = Number(parts.find((p) => p.type === 'year')?.value || 1448);
+    if (month >= 1 && month <= 12 && day >= 1 && day <= 30) {
+      return { day, month, year, daysInMonth: 30 };
+    }
+  } catch {
+    // Fallback if runtime lacks islamic-umalqura ICU data
+  }
+  return { day: 1, month: 7, year: 1448, daysInMonth: 30 };
+}
+
+export function getHijriMonthDisplay(parts?: HijriDateParts, now = new Date()) {
+  const resolved = parts || getHijriPartsFromIntl(now);
+  const meta = HIJRI_MONTHS[resolved.month] || HIJRI_MONTHS[7];
+  return {
+    ...resolved,
+    meta,
+    formattedDate: `${resolved.day} ${meta.name} ${resolved.year} AH`,
+  };
+}
+
 export function getFallbackSchedule(location: PrayerLocation): PrayerSchedule {
   const preset =
     CITY_PRESETS.find(
       (p) => p.city.toLowerCase() === location.city.trim().toLowerCase()
     ) || CITY_PRESETS[0];
+  const hijri = getHijriPartsFromIntl();
+  const display = getHijriMonthDisplay(hijri);
 
   return {
     location,
     timings: preset.fallbackTimings,
-    hijriDate: 'Blessed Sanctuary Calendar',
+    hijriDate: display.formattedDate,
+    hijri,
     fetchedDate: getTodayDateKey(),
     isLiveApi: false,
   };
@@ -219,7 +382,7 @@ export async function fetchPrayerSchedule(
         date?: {
           hijri?: {
             day?: string;
-            month?: { en?: string };
+            month?: { number?: number; en?: string; days?: number };
             year?: string;
           };
         };
@@ -231,10 +394,21 @@ export async function fetchPrayerSchedule(
       throw new Error('Incomplete timings');
     }
 
-    const hijri = json?.data?.date?.hijri;
-    const hijriDate = hijri?.day && hijri?.month?.en
-      ? `${hijri.day} ${hijri.month.en} ${hijri.year || ''} AH`.trim()
-      : undefined;
+    const hijriRaw = json?.data?.date?.hijri;
+    const parsedDay = Number(hijriRaw?.day);
+    const parsedMonth = Number(hijriRaw?.month?.number);
+    const parsedYear = Number(hijriRaw?.year);
+    const parsedDays = Number(hijriRaw?.month?.days) || 30;
+    const hijri: HijriDateParts =
+      parsedDay >= 1 && parsedMonth >= 1 && parsedMonth <= 12 && parsedYear > 1400
+        ? {
+            day: parsedDay,
+            month: parsedMonth,
+            year: parsedYear,
+            daysInMonth: parsedDays === 29 ? 29 : 30,
+          }
+        : getHijriPartsFromIntl();
+    const hijriDisplay = getHijriMonthDisplay(hijri);
 
     return {
       location,
@@ -245,7 +419,8 @@ export async function fetchPrayerSchedule(
         Maghrib: cleanTimeString(t.Maghrib),
         Isha: cleanTimeString(t.Isha),
       },
-      hijriDate,
+      hijriDate: hijriDisplay.formattedDate,
+      hijri,
       fetchedDate: getTodayDateKey(),
       isLiveApi: true,
     };

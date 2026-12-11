@@ -20,7 +20,7 @@ Built for the **LaunchGood BuildGood** hackathon, **DeedTree** is a gamified, sp
 
 ### 3. Purposeful Gamification Without Guilt
 - **Custom Deed Logging & *Sadaqah Sirr* (Secret Deeds)**: Choose impact size (*Small +5 pts · leaves*, *Medium +15 pts · branches*, *Big Impact +30 pts · golden fruit*), category (*Kindness, Charity, Family, Community, Worship*), and a **Secret Deed** toggle (default ON for Charity) that hides deed text from friends while illuminating the tree with a soft golden glow.
-- **Dewdrop Wisdom & Mercy Dewdrop Shields**: Logging deeds awards collectible **Dewdrop Wisdom** cards (Hadith & reflections). Every 3 Dewdrops can be forged into a **Mercy Dewdrop Shield** in the **30-Day Ramadan Meadow** to protect your *Istiqamah* streak with grace rather than guilt.
+- **Dewdrop Wisdom & Mercy Dewdrop Shields**: Logging deeds awards collectible **Dewdrop Wisdom** cards (Hadith & reflections). Every 3 Dewdrops can be forged into a **Mercy Dewdrop Shield** in the **Live Hijri Lunar Meadow** (automatically adapting to the current Islamic month—*Rajab*, *Sha’ban*, *Ramadan*, *Dhul Hijjah*, etc.) to protect your *Istiqamah* streak with grace rather than guilt.
 - **Live LaunchGood Giving (UmmahAPI)**: Discover real LaunchGood campaigns directly inside the Sanctuary Folio (`Water the Roots`) and anchor charitable giving into your tree's roots.
 - **Quran Tadabbur & Astrolabe Tasbih**: Turn Quranic verse reflections into concrete living actions (`+15 pts`) and count daily Dhikr on a tactile Tasbih stone.
 
