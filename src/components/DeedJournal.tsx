@@ -321,8 +321,8 @@ export const DeedJournal: React.FC<DeedJournalProps> = ({
                   {group.label}
                 </h2>
 
-                {/* Vertical Glowing Stem */}
-                <div className="relative pl-8 sm:pl-10 space-y-8 border-l border-[#E8BC64]/25">
+                {/* Vertical Glowing Stem (Indented inside swipe frame so nodes & halos are never clipped) */}
+                <div className="relative ml-4 pl-7 sm:pl-9 space-y-8 border-l border-[#E8BC64]/30">
                   {group.items.map((deed) => {
                     const impactMeta = DEED_IMPACT_META[deed.impact] || DEED_IMPACT_META.medium;
                     const timeLabel = new Date(deed.timestamp).toLocaleTimeString('en-US', {
@@ -333,9 +333,9 @@ export const DeedJournal: React.FC<DeedJournalProps> = ({
 
                     return (
                       <article key={deed.id} className="relative group">
-                        {/* Glowing Botanical Node directly on the Stem */}
+                        {/* Glowing Botanical Node mathematically centered on the 1px vertical stem */}
                         <span
-                          className={`absolute -left-[37px] sm:-left-[45px] top-2 w-2.5 h-2.5 rounded-full transition-transform group-hover:scale-125 ${
+                          className={`absolute -left-[28.5px] sm:-left-[36.5px] -translate-x-1/2 top-2 w-2.5 h-2.5 rounded-full transition-transform group-hover:scale-125 ${
                             deed.isSecret || deed.impact === 'big'
                               ? 'bg-[#F7DF9F] shadow-[0_0_14px_3px_rgba(232,188,100,0.75)]'
                               : 'bg-[#5AD1A4] shadow-[0_0_12px_2px_rgba(90,209,164,0.6)]'
